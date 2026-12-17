@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+<meta charset="utf-8">
+<title>Job Application Tracker | متتبع طلبات التوظيف</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0f1220;
+    --card: #181c30;
+    --text: #eef0fa;
+    --muted: #a3a9c7;
+    --a: #8b72ff;
+    --line: #2a2f4a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+
+.wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 22px 16px 48px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+h1 {
+    font-size: 22px;
+    margin: 0;
+}
+
+.lg {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 6px 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.st {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+}
+
+.st b {
+    display: block;
+    font-size: 26px;
+    color: var(--a);
+}
+
+.st span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 14px;
+}
+
+.form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+}
+
+input::placeholder {
+    color: var(--muted);
+}
+
+.btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 16px;
+    background: var(--a);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #7659f5;
+}
+
+.bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.app {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.app b {
+    display: block;
+}
+
+.app small {
+    color: var(--muted);
+}
+
+.app select {
+    width: auto;
+    font-weight: 600;
+}
+
+.x {
+    border: 0;
+    background: none;
+    color: #ff6269;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 24px;
+}
+
+button {
+    font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--a);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .top {
+        flex-wrap: wrap;
+    }
+
+    .bar {
+        flex-direction: column;
+    }
+
+    .app {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+    <div class="top">
+        <h1 id="t"></h1>
+        <button class="lg" id="lg">عربي</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+        <div class="form">
+            <input id="co">
+            <input id="ro">
+            <input id="dt" type="date">
+            <select id="stt"></select>
+            <button class="btn" id="add"></button>
+        </div>
+    </div>
+
+    <div class="bar">
+        <input id="q">
+        <select id="fl" style="max-width:150px"></select>
+    </div>
+
+    <div id="list"></div>
+
+</div>
+
+<script>
+
+const K = ["applied", "interview", "offer", "rejected"];
+
+const T = {
+
+    en: {
+        t: "Job Application Tracker",
+        co: "Company",
+        ro: "Role",
+        add: "Add",
+        q: "Search...",
+        all: "All",
+
+        s: {
+            applied: "Applied",
+            interview: "Interview",
+            offer: "Offer",
+            rejected: "Rejected"
+        },
+
+        st: [
+            "Total",
+            "Interviews",
+            "Offers",
+            "Response rate"
+        ],
+
+        empty: "No applications yet"
+    },
+
+    ar: {
+        t: "متتبع طلبات التوظيف",
+        co: "الشركة",
+        ro: "الوظيفة",
+        add: "إضافة",
+        q: "بحث...",
+        all: "الكل",
+
+        s: {
+            applied: "تم التقديم",
+            interview: "مقابلة",
+            offer: "عرض وظيفي",
+            rejected: "مرفوض"
+        },
+
+        st: [
+            "الإجمالي",
+            "المقابلات",
+            "العروض",
+            "نسبة الرد"
+        ],
+
+        empty: "لا توجد طلبات بعد"
+    }
+
+};
+
+let lang = "en";
+let apps = [];
+
+// Load saved applications
+try {
+    apps = JSON.parse(localStorage.getItem("jobs") || "[]");
+
+    if (!Array.isArray(apps)) {
+        apps = [];
+    }
+
+} catch (e) {
+    apps = [];
+}
+
+const $ = id => document.getElementById(id);
+
+// Escape user-entered text
+const esc = s => String(s).replace(/[&<>"]/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;"
+}[c]));
+
+// Save applications
+const save = () => {
+    try {
+        localStorage.setItem("jobs", JSON.stringify(apps));
+    } catch (e) {}
+};
+
+// Generate status options
+const opts = sel => K.map(k =>
+    `<option value="${k}" ${k == sel ? "selected" : ""}>
+        ${T[lang].s[k]}
+    </option>`
+).join("");
+
+// Render application
+function render() {
+
+    const t = T[lang];
+
+    document.documentElement.lang = lang;
+
+    document.documentElement.dir =
+        lang === "ar" ? "rtl" : "ltr";
+
+    $("t").textContent = t.t;
+
+    $("co").placeholder = t.co;
+    $("ro").placeholder = t.ro;
+
+    $("add").textContent = t.add;
+    $("q").placeholder = t.q;
+
+    $("lg").textContent = lang === "en" ? "عربي" : "EN";
+
+    const cur = $("stt").value || "applied";
+    const cf = $("fl").value || "";
+
+    $("stt").innerHTML = opts(cur);
+
+    $("fl").innerHTML =
+        `<option value="">${t.all}</option>` + opts(cf);
+
+    $("fl").value = cf;
+
+    // Calculate statistics
+    const n = apps.length;
+
+    const iv = apps.filter(a =>
+        a.s === "interview" || a.s === "offer"
+    ).length;
+
+    const of = apps.filter(a =>
+        a.s === "offer"
+    ).length;
+
+    const rs = apps.filter(a =>
+        a.s !== "applied"
+    ).length;
+
+    const v = [
+        n,
+        iv,
+        of,
+        n ? Math.round(rs / n * 100) + "%" : "0%"
+    ];
+
+    $("stats").innerHTML = t.st.map((l, i) =>
+        `<div class="st">
+            <b>${v[i]}</b>
+            <span>${l}</span>
+        </div>`
+    ).join("");
+
+    // Search and filter
+    const q = $("q").value.toLowerCase();
+
+    const list = apps
+        .map((a, i) => ({a, i}))
+        .filter(({a}) =>
+            (!cf || a.s === cf) &&
+            (a.c + " " + a.r).toLowerCase().includes(q)
+        );
+
+    // Display applications
+    $("list").innerHTML = list.map(({a, i}) =>
+        `<div class="app">
+            <div>
+                <b>${esc(a.c)}</b>
+                <small>
+                    ${esc(a.r)}${a.d ? " · " + esc(a.d) : ""}
+                </small>
+            </div>
+
+            <div>
+                <select data-s="${i}">
+                    ${opts(a.s)}
+                </select>
+
+                <button class="x" data-d="${i}" aria-label="Delete application">×</button>
+            </div>
+        </div>`
+    ).join("") || `<div class="empty">${t.empty}</div>`;
+
+    // Update application status
+    $("list").querySelectorAll("[data-s]").forEach(e => {
+
+        e.onchange = () => {
+
+            apps[+e.dataset.s].s = e.value;
+
+            save();
+            render();
+
+        };
+
+    });
+
+    // Delete application
+    $("list").querySelectorAll("[data-d]").forEach(e => {
+
+        e.onclick = () => {
+
+            apps.splice(+e.dataset.d, 1);
+
+            save();
+            render();
+
+        };
+
+    });
+
+}
+
+// Add new application
+$("add").onclick = () => {
+
+    const c = $("co").value.trim();
+    const r = $("ro").value.trim();
+
+    if (!c || !r) return;
+
+    apps.unshift({
+        c,
+        r,
+        d: $("dt").value,
+        s: $("stt").value
+    });
+
+    $("co").value = "";
+    $("ro").value = "";
+
+    save();
+    render();
+
+};
+
+// Search
+$("q").oninput = render;
+
+// Filter
+$("fl").onchange = render;
+
+// Switch language
+$("lg").onclick = () => {
+
+    lang = lang === "en" ? "ar" : "en";
+
+    render();
+
+};
+
+// Initialize application
+render();
+
+</script>
+
+</body>
+</html>
